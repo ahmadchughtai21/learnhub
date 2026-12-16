@@ -124,6 +124,30 @@ The production assets are generated in `frontend/dist`. Serve that directory wit
 
 Deploy the backend on a Node.js host with the environment variables from `.env`. Set `VITE_API_URL` to the public backend URL including `/api`, then rebuild the frontend.
 
+## Docker Deployment
+
+The repository includes `docker-compose.yml` with three containers: `learnhub_db` (MongoDB on a private network), `learnhub_backend` (Express API), and `learnhub_frontend` (nginx serving the built React app and proxying `/api` to the backend).
+
+Create a `.env` file next to `docker-compose.yml`:
+
+```
+MONGO_ROOT_USERNAME=learnhub
+MONGO_ROOT_PASSWORD=change_me
+JWT_SECRET=change_me
+```
+
+Build and start the stack:
+
+```
+docker compose up -d --build
+```
+
+The frontend container joins the external `tronlix_default` network used by the Cloudflare tunnel. Route the public hostname to `http://learnhub_frontend:80`:
+
+| Hostname | Type | Service |
+| --- | --- | --- |
+| `learnhub.ahmadchughtai.me` | HTTP | `learnhub_frontend:80` |
+
 ## First Administrator
 
 The first account registered on an empty database is automatically assigned the `admin` role. Register that account through the Register page, then use the Admin dashboard to manage the platform. All later registrations can choose `student` or `instructor`.
